@@ -17,6 +17,7 @@ namespace UnityGameFramework.Extension
     /// </summary>
     public class WebGLLoadResourceAgentHelper : LoadResourceAgentHelperBase, IDisposable
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
         private ResourceComponent m_ResourceComponent = null;
 
         private ResourceComponent GetResourceComponent()
@@ -27,6 +28,7 @@ namespace UnityGameFramework.Extension
             }
             return m_ResourceComponent;
         }
+#endif
 
         private string m_FileFullPath = null;
         private string m_FileName = null;
