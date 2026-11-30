@@ -114,7 +114,7 @@ namespace UnityGameFramework.Extension.Editor
                 }
                 if (!string.IsNullOrEmpty(resource.FileSystem))
                 {
-                    resource.FileSystem = string.Empty;
+                    resource.FileSystem = null;
                     Debug.Log($"UNITY_WEBGL下删除资源\"{resource.Name}\"的文件系统");
                 }
             }
