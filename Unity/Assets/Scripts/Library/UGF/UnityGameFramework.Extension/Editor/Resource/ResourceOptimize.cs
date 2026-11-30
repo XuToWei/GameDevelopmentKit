@@ -60,7 +60,7 @@ namespace UnityGameFramework.Extension.Editor
             m_ResourceCollection = resourceCollection;
             RemoveOldCombineResources();
             AddLauncherResource();
-            OptimizeLoadType();
+            OptimizeFileSystem();
             OptimizeSprite();
             Analyze();
             CalculateCombine();
@@ -82,11 +82,7 @@ namespace UnityGameFramework.Extension.Editor
         private void AddLauncherResource()
         {
             m_ResourceCollection.RemoveResource(GameEntryLoader.LauncherResourceName, null);
-#if UNITY_WEBGL
-            m_ResourceCollection.AddResource(GameEntryLoader.LauncherResourceName, null, null, LoadType.LoadFromMemory, true, new string[] { GameEntryLoader.LauncherResourceGroupName });
-#else
             m_ResourceCollection.AddResource(GameEntryLoader.LauncherResourceName, null, null, LoadType.LoadFromFile, true, new string[] { GameEntryLoader.LauncherResourceGroupName });
-#endif
             string guid = AssetDatabase.AssetPathToGUID(GameEntryLoader.GameEntryPrefabAssetPath);
             m_ResourceCollection.UnassignAsset(guid);
             if (!m_ResourceCollection.AssignAsset(guid, GameEntryLoader.LauncherResourceName, null))
@@ -95,7 +91,7 @@ namespace UnityGameFramework.Extension.Editor
             }
         }
 
-        private void OptimizeLoadType()
+        private void OptimizeFileSystem()
         {
 #if UNITY_WEBGL
             Resource[] resources = m_ResourceCollection.GetResources();
@@ -103,15 +99,8 @@ namespace UnityGameFramework.Extension.Editor
             for (int i = 0; i < count; i++)
             {
                 int cur = i + 1;
-                EditorUtility.DisplayProgressBar("OptimizeLoadType", Utility.Text.Format("{0}/{1} processing...", cur, count), (float)cur / count);
+                EditorUtility.DisplayProgressBar("OptimizeFileSystem", Utility.Text.Format("{0}/{1} processing...", cur, count), (float)cur / count);
                 Resource resource = resources[i];
-                if(resource.LoadType != LoadType.LoadFromMemory &&
-                   resource.LoadType != LoadType.LoadFromMemoryAndDecrypt &&
-                   resource.LoadType != LoadType.LoadFromMemoryAndQuickDecrypt)
-                {
-                    resource.LoadType = LoadType.LoadFromMemory;
-                    Debug.Log($"UNITY_WEBGL下修改资源\"{resource.Name}\"的加载方式为LoadFromMemory");
-                }
                 if (!string.IsNullOrEmpty(resource.FileSystem))
                 {
                     resource.FileSystem = null;
@@ -166,12 +155,7 @@ namespace UnityGameFramework.Extension.Editor
                 assets.Add(saPath);
                 List<string> assetList = assets.ToList();
                 string newBundleName = GetNewCombineName(assetList);
-#if UNITY_WEBGL
-                //WebGL下不能使用LoadFromFile
-                m_ResourceCollection.AddResource(newBundleName, null, null, LoadType.LoadFromMemory, false);
-#else
                 m_ResourceCollection.AddResource(newBundleName, null, null, LoadType.LoadFromFile, false);
-#endif
                 foreach (string asset in assetList)
                 {
                     m_ResourceCollection.AssignAsset(AssetDatabase.AssetPathToGUID(asset), newBundleName, null);
@@ -258,12 +242,7 @@ namespace UnityGameFramework.Extension.Editor
             {
                 cur++;
                 EditorUtility.DisplayProgressBar("Save", Utility.Text.Format("{0}/{1} processing...", cur, count), (float)cur / count);
-#if UNITY_WEBGL
-                //WebGL下不能使用LoadFromFile
-                m_ResourceCollection.AddResource(kv.Key, null, null, LoadType.LoadFromMemory, false);
-#else
                 m_ResourceCollection.AddResource(kv.Key, null, null, LoadType.LoadFromFile, false);
-#endif
                 foreach (string name in kv.Value)
                 {
                     m_ResourceCollection.AssignAsset(AssetDatabase.AssetPathToGUID(name), kv.Key, null);
