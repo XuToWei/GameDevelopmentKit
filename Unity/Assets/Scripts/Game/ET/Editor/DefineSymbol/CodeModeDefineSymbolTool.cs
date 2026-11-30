@@ -6,7 +6,7 @@ using UnityGameFramework.Extension.Editor;
 
 namespace ET.Editor
 {
-    internal static class CodeModeDefineSymbolTool
+    public static class CodeModeDefineSymbolTool
     {
         private const string CodePath = "Assets/Scripts/Game/ET/Code";
         private static string s_IgnoreAsmdefTemplate;
