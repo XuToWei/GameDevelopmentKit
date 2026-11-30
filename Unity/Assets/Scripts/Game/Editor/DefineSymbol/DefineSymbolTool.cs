@@ -6,7 +6,7 @@ using UnityGameFramework.Editor;
 
 namespace Game.Editor
 {
-    internal static class DefineSymbolTool
+    public static class DefineSymbolTool
     {
         [MenuItem("Game/Define Symbol/Refresh", false, 1)]
         public static void Refresh()
@@ -93,7 +93,7 @@ namespace Game.Editor
 
 #if UNITY_HOTFIX
         [MenuItem("Game/Define Symbol/Remove UNITY_HOTFIX", false, 2)]
-        private static void Remove_UNITY_HOTFIX()
+        public static void Remove_UNITY_HOTFIX()
         {
             BuildAssemblyHelper.ClearBuildDir();
             HybridCLRTool.DisableHybridCLR();
@@ -121,7 +121,7 @@ namespace Game.Editor
         }
 #else
         [MenuItem("Game/Define Symbol/Add UNITY_HOTFIX", false, 2)]
-        private static void Add_UNITY_HOTFIX()
+        public static void Add_UNITY_HOTFIX()
         {
             BuildAssemblyHelper.ClearBuildDir();
             HybridCLRTool.EnableHybridCLR();
