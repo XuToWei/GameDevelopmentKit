@@ -35,7 +35,9 @@ namespace ET.Editor
                     content = content.Replace(";DEBUG;", ";");
                 }
                 content = GenerateCustomProject(content);
+#if UNITY_HOTFIX
                 content = AddCopyAfterBuild(content);
+#endif
             }
             return content;
         }
@@ -101,6 +103,7 @@ namespace ET.Editor
             return sw.GetStringBuilder().ToString();
         }
 
+#if UNITY_HOTFIX
         /// <summary>
         /// 编译dll文件后额外复制的目录配置
         /// </summary>
@@ -114,6 +117,7 @@ namespace ET.Editor
                 $"    <Copy SourceFiles=\"$(TargetDir)/$(TargetName).pdb\" DestinationFiles=\"$(ProjectDir)/{BuildAssemblyHelper.BuildOutputDir}/$(TargetName).pdb\" ContinueOnError=\"false\" />\n" +
                 "  </Target>");
         }
+#endif
 
         /// <summary>
         /// 隐藏指定项目

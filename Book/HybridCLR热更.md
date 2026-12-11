@@ -48,7 +48,9 @@ Refresh 会同步启用 HybridCLR、更新 `link.xml` 条件区块、热更新�
 
 ## 首次安装与编辑器升级
 
-当前工程使用 Unity `6000.6.7f1`。首次使用 HybridCLR、更换 Unity Editor 版本或升级 HybridCLR 包后，先打开 `HybridCLR/Installer...`，检查当前 Editor 的兼容状态，并通过 `Install` 重新安装对应的本地 IL2CPP 环境。Installer 从当前 Editor 复制工具链；已有的 `Library/HybridCLR/LocalIl2CppData-*` 目录不表示它与升级后的 Editor 一致。
+**Unity `6000.7.0f1` 的构建前提**：项目当前锁定的 HybridCLR 提交 `9abb5d12` 在 `Data~/hybridclr_version.json` 中列出的 Unity 6 版本为 `6000.0.x` 和 `6000.3.x`。Installer 按 Unity 主版本和次版本匹配，使用该包在 `6000.7` 上安装会提示 `No compatible version found`。构建热更新 Player 前，需先切换到明确支持 `6000.7` 的 HybridCLR 版本。
+
+首次安装、更换 Editor 或升级 HybridCLR 后，打开 `HybridCLR/Installer...`，点击 `Install`，为当前 Editor 重新安装本地 IL2CPP 环境。
 
 安装完成后，切换到目标 Build Target，再执行下面的 `HybridCLR/Do All`。该命令会重新编译业务 DLL、生成代码并复制 AOT 元数据，**不包含 Installer 的安装步骤**。
 
