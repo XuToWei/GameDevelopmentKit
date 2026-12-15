@@ -1,7 +1,7 @@
 @page "/config"
 @inject ConfigService ConfigService
 @inject AuthService AuthService
-@inject ProcessManagerService ProcessManager
+@inject ServerService Servers
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
 
@@ -220,7 +220,7 @@
     protected override void OnInitialized()
     {
         RefreshData();
-        _maintenanceEnabled = ProcessManager.MaintenanceMode;
+        _maintenanceEnabled = Servers.MaintenanceMode;
         _maintenanceMessage = ConfigService.MaintenanceMessage;
     }
 
@@ -248,7 +248,7 @@
 
     private void SaveMaintenance()
     {
-        ProcessManager.SetMaintenanceMode(_maintenanceEnabled);
+        Servers.SetMaintenanceMode(_maintenanceEnabled);
         ConfigService.MaintenanceMessage = _maintenanceMessage;
         Snackbar.Add("维护设置已保存", Severity.Success);
     }

@@ -1,6 +1,5 @@
 @page "/servers"
-@inject ProcessManagerService ProcessManager
-@inject ServerMonitorService MonitorService
+@inject ServerService Servers
 @inject ServerMonitorNotifier Notifier
 @inject AgentActorService AgentService
 @inject ISnackbar Snackbar
@@ -11,10 +10,10 @@
 
 <PageHeader Title="服务器管理" Description="查看进程状态与地址，统一管理服务器启停。" Icon="@Icons.Material.Filled.Dns">
     <MudStack Row="true" Spacing="2" Class="wrap-row">
-        <MudSwitch Value="ProcessManager.MaintenanceMode" Color="Color.Warning" Label="维护模式"
+        <MudSwitch Value="Servers.MaintenanceMode" Color="Color.Warning" Label="维护模式"
                    T="bool" ValueChanged="OnMaintenanceModeChanged" />
         <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.PlayArrow"
-                   OnClick="StartAll" Disabled="ProcessManager.MaintenanceMode">全部启动</MudButton>
+                   OnClick="StartAll" Disabled="Servers.MaintenanceMode">全部启动</MudButton>
         <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.Stop"
                    OnClick="StopAll">全部停止</MudButton>
         <MudIconButton aria-label="刷新" title="刷新" Icon="@Icons.Material.Filled.Refresh" OnClick="RefreshData" />
@@ -22,7 +21,7 @@
 
 </PageHeader>
 
-@if (ProcessManager.MaintenanceMode)
+@if (Servers.MaintenanceMode)
 {
     <MudAlert Severity="Severity.Warning" Class="mb-4" Icon="@Icons.Material.Filled.Engineering">
         维护模式已开启，后台启动服务器操作已禁用。
@@ -139,14 +138,14 @@
 
     protected override void OnInitialized()
     {
-        ProcessManager.OnProcessStatusChanged += OnStatusChanged;
+        Servers.OnProcessStatusChanged += OnStatusChanged;
         Notifier.OnServerStatusChanged += OnNotified;
         RefreshData();
     }
 
     private void RefreshData()
     {
-        _servers = MonitorService.GetServerStatus();
+        _servers = Servers.GetAllServers();
         _agents = ET.Tables.Instance.DTStartSceneConfig.Agents
             .Select(a => new AgentStatus(a.Process, a.StartProcessConfig.MachineId, AgentService.IsAgentAlive(a.Process)))
             .ToList();
@@ -171,7 +170,7 @@
 
     private void OnMaintenanceModeChanged(bool enabled)
     {
-        ProcessManager.SetMaintenanceMode(enabled);
+        Servers.SetMaintenanceMode(enabled);
         Snackbar.Add(enabled ? "维护模式已开启" : "维护模式已关闭", enabled ? Severity.Warning : Severity.Success);
     }
 
@@ -220,7 +219,7 @@
     {
         _loading = true;
         StateHasChanged();
-        var success = await ProcessManager.StartServerAsync(server.ProcessId);
+        var success = await Servers.StartServerAsync(server.ProcessId);
         _loading = false;
         if (success)
             Snackbar.Add($"服务器 {server.ProcessId} 启动指令已发送", Severity.Success);
@@ -235,7 +234,7 @@
         if (confirm != true) return;
         _loading = true;
         StateHasChanged();
-        var success = await ProcessManager.StopServerAsync(server.ProcessId);
+        var success = await Servers.StopServerAsync(server.ProcessId);
         _loading = false;
         Snackbar.Add(success ? $"服务器 {server.ProcessId} 已停止" : $"停止失败", success ? Severity.Info : Severity.Error);
         RefreshData();
@@ -247,7 +246,7 @@
         if (confirm != true) return;
         _loading = true;
         StateHasChanged();
-        var success = await ProcessManager.RestartServerAsync(server.ProcessId);
+        var success = await Servers.RestartServerAsync(server.ProcessId);
         _loading = false;
         Snackbar.Add(success ? $"服务器 {server.ProcessId} 已重启" : "重启失败", success ? Severity.Success : Severity.Error);
         RefreshData();
@@ -257,7 +256,7 @@
     {
         _loading = true;
         StateHasChanged();
-        var count = await ProcessManager.StartAllServersAsync();
+        var count = await Servers.StartAllServersAsync();
         _loading = false;
         Snackbar.Add($"已启动 {count} 个服务器", Severity.Success);
         RefreshData();
@@ -269,7 +268,7 @@
         if (confirm != true) return;
         _loading = true;
         StateHasChanged();
-        var count = await ProcessManager.StopAllServersAsync();
+        var count = await Servers.StopAllServersAsync();
         _loading = false;
         Snackbar.Add($"已停止 {count} 个服务器", Severity.Info);
         RefreshData();
@@ -277,7 +276,7 @@
 
     public void Dispose()
     {
-        ProcessManager.OnProcessStatusChanged -= OnStatusChanged;
+        Servers.OnProcessStatusChanged -= OnStatusChanged;
         Notifier.OnServerStatusChanged -= OnNotified;
     }
 }

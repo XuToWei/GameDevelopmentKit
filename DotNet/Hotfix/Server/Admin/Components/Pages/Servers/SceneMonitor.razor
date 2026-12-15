@@ -1,7 +1,6 @@
 @page "/servers/scenes"
-@inject ServerMonitorService MonitorService
+@inject ServerService Servers
 @inject ServerMonitorNotifier Notifier
-@inject ProcessManagerService ProcessManager
 @inject ISnackbar Snackbar
 @implements IDisposable
 
@@ -162,7 +161,7 @@ else
 
     private async Task RefreshData()
     {
-        _scenes = await MonitorService.GetAllScenesAsync();
+        _scenes = await Servers.GetAllScenesAsync();
         if (_scenes.Any())
         {
             Snackbar.Add($"已刷新，获取到 {_scenes.Count} 个 Scene", Severity.Info);

@@ -7,7 +7,7 @@ using GameFramework.FileSystem;
 using GameFramework.Resource;
 using DefaultLoadResourceAgentHelper = UnityGameFramework.Runtime.DefaultLoadResourceAgentHelper;
 
-namespace Game
+namespace UnityGameFramework.Extension
 {
     /// <summary>
     /// 仅用于 UpdatableWhilePlaying。加载失败时校验缓存，完整则改用内存加载，损坏则重下。

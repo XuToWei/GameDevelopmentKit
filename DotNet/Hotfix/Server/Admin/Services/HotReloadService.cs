@@ -4,15 +4,15 @@ namespace ET
 {
     public class HotReloadService
     {
-        private readonly ProcessManagerService _processManager;
+        private readonly ServerService _servers;
         private readonly AgentActorService _agentActorService;
         private readonly ILogger<HotReloadService> _logger;
         private readonly ILiteCollection<HotReloadRecord> _records;
 
-        public HotReloadService(ProcessManagerService processManager, AdminDatabase adminDb,
+        public HotReloadService(ServerService servers, AdminDatabase adminDb,
             AgentActorService agentActorService, ILogger<HotReloadService> logger)
         {
-            _processManager = processManager;
+            _servers = servers;
             _agentActorService = agentActorService;
             _logger = logger;
             _records = adminDb.Database.GetCollection<HotReloadRecord>("hotreload_records");
@@ -35,7 +35,7 @@ namespace ET
                 logs.Add("开始执行热更新...");
                 logs.Add($"目标: {target}, 类型: {type}");
 
-                var servers = _processManager.GetAllServers()
+                var servers = _servers.GetAllServers()
                     .Where(s => s.Status == ServerStatus.Running)
                     .ToList();
 

@@ -4,7 +4,7 @@
 
 ## 环境与编译检查
 
-当前工程使用 Unity `6000.6.7f1`，已包含 `com.unity.pipeline` `0.9.1-exp.1`。Unity CLI 需在本机单独安装，本次验证使用 `1.0.0-beta.15`。先用指定版本的 Editor 打开 `Unity/`，等待包解析与脚本编译完成，再连接 CLI。
+当前工程使用 Unity `6000.7.0f1`，已包含 `com.unity.pipeline` `1.1.0`。在本机单独安装 Unity CLI，可用 `unity --version` 查看 CLI 版本。用指定的 Editor 打开 `Unity/`，等待包解析与脚本编译完成，再连接 CLI。
 
 升级 Unity 或修改脚本后，可在仓库根目录检查：
 

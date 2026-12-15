@@ -2,6 +2,10 @@
 
 项目通过 `me.xw.toolbarextension` 把静态 IMGUI 方法注册到 Unity 主工具栏。业务代码只需添加 `[Toolbar]`，不需要修改 Unity 内部 Toolbar 类型。
 
+## 在 Unity 6000.7 中显示按钮
+
+点击主工具栏右端的 **⋮ → Toolbar Extension**，勾选 **Left** 即可看到 `Launcher`。**Right** 显示 `ExportExcel` 等右侧工具。要同时显示两侧，选择 **Show All**。
+
 ## 最小示例
 
 ```csharp
@@ -41,7 +45,7 @@ namespace Game.Editor
 | `side` | `Left` 或 `Right` 工具栏区域 |
 | `priority` | 同一区域内的排序权重 |
 
-当前实现左侧按 priority 升序保存，右侧按 priority 降序保存。Package 在 Unity `6000.3+` 的实现中使用反向 Flex 布局，当前工程的 `6000.6.7f1` 也使用这条路径，因此判断视觉位置时应以实际工具栏为准。
+插件在左侧按 `priority` 从小到大调用绘制方法，在右侧从大到小调用。同一区域内需要固定顺序的按钮应使用不同的权重。
 
 ## 当前项目按钮
 
@@ -63,9 +67,7 @@ namespace Game.Editor
 
 ## Unity 版本适配
 
-当前工程使用 Unity `6000.6.7f1`。Package 从 `6000.3` 起使用 `UnityEditor.Toolbars.MainToolbarElement` 创建左右容器，当前版本沿用该实现；这里的 `6000.3` 表示 API 路径的启用版本。
-
-业务 Toolbar 方法无需为当前 Editor 添加版本分支。后续升级 Unity 时应检查 Package 对 Toolbar API 的适配，并验证按钮位置和点击行为。
+当前工程使用 Unity `6000.7.0f1`。ToolbarExtension 在 `6000.7` 起使用公开的 `MainToolbarCustomElement` 挂载左右区域，在 `6000.3` 至 `6000.6` 使用旧的 `MainToolbarCustom`。UI Toolkit 承载主工具栏，业务按钮继续由原有的 `OnToolbarGUI()` 通过 IMGUI 绘制。
 
 ## 绘制建议
 
@@ -79,15 +81,15 @@ namespace Game.Editor
 
 ### 按钮没有出现
 
-确认脚本编译进 Editor 程序集、已引用 `ToolbarExtension`，并检查方法是否带 `[Toolbar]`。运行时代码程序集不能引用 UnityEditor。
+先确认对应的 **Left** 或 **Right** 已启用。如果同侧其他按钮可见，检查该脚本所在 Editor 程序集是否启用、是否引用 `ToolbarExtension`，以及绘制方法是否标记 `[Toolbar]`。
+
+### 升级后提示 Failed loading overlay
+
+如果 `Failed loading overlay "Left"!` 或 `"Right"!` 的堆栈指向 `ToolbarHelper.CreateCustomElement`，且内层异常为 `ArgumentNullException: type`，说明旧包仍在反射查找 `MainToolbarCustom`。在 Package Manager 中更新 **Toolbar Extension**，并核对 `Unity/Packages/packages-lock.json` 中 `me.xw.toolbarextension` 的 `hash`。本工程锁定的 `81d680a` 已包含 `6000.7` 适配，旧提交 `ecb4645` 缺少这项修复。
 
 ### 点击时报 TargetException
 
 方法不是 static，或签名带参数。改为静态无参方法。
-
-### 顺序与预期相反
-
-左右区域的排序方向不同，当前 `6000.6.7f1` 使用的容器也设置了 `RowReverse`。调整 priority 后以实际显示为准，并避免多个按钮使用相同权重。
 
 ### 修改后没有刷新
 

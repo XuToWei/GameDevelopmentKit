@@ -2,6 +2,9 @@
 
 namespace ET
 {
+    /// <summary>
+    /// 轮询得到的服务器 / Fiber / Scene 快照。页面订阅事件刷新；启停走 ServerService。
+    /// </summary>
     public class ServerMonitorNotifier
     {
         private readonly object _lock = new();
