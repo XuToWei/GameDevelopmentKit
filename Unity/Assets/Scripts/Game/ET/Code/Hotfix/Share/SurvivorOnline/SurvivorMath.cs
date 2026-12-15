@@ -36,5 +36,17 @@ namespace ET
 
             return 0;
         }
+
+        public static bool Overlaps(int ax, int ay, int aHalfX, int aHalfY, int bx, int by, int bHalfX, int bHalfY)
+        {
+            return Abs(ax - bx) <= aHalfX + bHalfX && Abs(ay - by) <= aHalfY + bHalfY;
+        }
+
+        public static long DistanceSquared(int ax, int ay, int bx, int by)
+        {
+            long deltaX = ax - bx;
+            long deltaY = ay - by;
+            return deltaX * deltaX + deltaY * deltaY;
+        }
     }
 }

@@ -39,7 +39,5 @@ namespace ET.Client
         public List<long> RemovalStateIds { get; } = new();
 
         public long AppliedWorldGeneration { get; set; }
-
-        public int Index { get; set; }
     }
 }

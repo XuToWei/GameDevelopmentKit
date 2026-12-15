@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace ET
 {
     [ETReactiveSystem]
@@ -72,17 +74,15 @@ namespace ET
 
         public static void DetachStateReactions(this SurvivorWorldComponent self)
         {
-            using var playerEnumerator = self.Data.Players.GetEnumerator();
-            while (playerEnumerator.MoveNext())
+            foreach (KeyValuePair<long, SurvivorPlayerState> pair in self.Data.Players)
             {
-                SurvivorPlayerStateReactiveObserver observer = playerEnumerator.Current.Value.LogicObserver;
+                SurvivorPlayerStateReactiveObserver observer = pair.Value.LogicObserver;
                 observer.Dispose();
             }
 
-            using var monsterEnumerator = self.Data.Monsters.GetEnumerator();
-            while (monsterEnumerator.MoveNext())
+            foreach (KeyValuePair<long, SurvivorMonsterState> pair in self.Data.Monsters)
             {
-                SurvivorMonsterStateReactiveObserver observer = monsterEnumerator.Current.Value.LogicObserver;
+                SurvivorMonsterStateReactiveObserver observer = pair.Value.LogicObserver;
                 observer.Dispose();
             }
         }
@@ -149,20 +149,20 @@ namespace ET
 
         public static void CheckGameEnded(this SurvivorWorldComponent self)
         {
-            int alivePlayerCount = 0;
-            using var playerEnumerator = self.Data.Players.GetEnumerator();
-            while (playerEnumerator.MoveNext())
+            if (self.Data.Players.Count == 0)
             {
-                if (playerEnumerator.Current.Value.Alive)
+                return;
+            }
+
+            foreach (KeyValuePair<long, SurvivorPlayerState> pair in self.Data.Players)
+            {
+                if (pair.Value.Alive)
                 {
-                    alivePlayerCount++;
+                    return;
                 }
             }
 
-            if (self.Data.Players.Count > 0 && alivePlayerCount == 0)
-            {
-                self.Data.Phase = SurvivorRoomPhase.Ended;
-            }
+            self.Data.Phase = SurvivorRoomPhase.Ended;
         }
     }
 }

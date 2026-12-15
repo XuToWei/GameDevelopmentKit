@@ -69,10 +69,9 @@ namespace ET.Server
             self.Runtime.PlayerInputQueues.Clear();
             self.Runtime.LastQueuedInputSequences.Clear();
             self.Runtime.NextSimulationTime = TimeInfo.Instance.ServerFrameTime();
-            using var playerIdEnumerator = self.Runtime.PlayerIds.GetEnumerator();
-            while (playerIdEnumerator.MoveNext())
+            foreach (long playerId in self.Runtime.PlayerIds)
             {
-                self.RegisterPlayerInputQueue(playerIdEnumerator.Current);
+                self.RegisterPlayerInputQueue(playerId);
             }
         }
 
@@ -103,11 +102,10 @@ namespace ET.Server
 
         private static void ConsumePlayerInputs(this SurvivorRoomServerComponent self)
         {
-            using var playerStateEnumerator = self.World.Data.Players.GetEnumerator();
-            while (playerStateEnumerator.MoveNext())
+            foreach (KeyValuePair<long, SurvivorPlayerState> pair in self.World.Data.Players)
             {
-                long playerId = playerStateEnumerator.Current.Key;
-                SurvivorPlayerState player = playerStateEnumerator.Current.Value;
+                long playerId = pair.Key;
+                SurvivorPlayerState player = pair.Value;
                 if (!self.Runtime.PlayerInputQueues.TryGetValue(playerId, out Queue<SurvivorQueuedPlayerInput> inputQueue) ||
                     inputQueue.Count == 0)
                 {
@@ -131,15 +129,14 @@ namespace ET.Server
             long serverTick = self.World.Data.ServerTick;
             byte[] payload = isFull ? self.World.CaptureFull() : self.World.CaptureDelta();
             MessageLocationSenderComponent sender = self.Root().GetComponent<MessageLocationSenderComponent>();
-            using var playerIdEnumerator = self.Runtime.PlayerIds.GetEnumerator();
-            while (playerIdEnumerator.MoveNext())
+            foreach (long playerId in self.Runtime.PlayerIds)
             {
                 SurvivorRoom2C_StateFrame frame = SurvivorRoom2C_StateFrame.Create(true);
                 frame.Sequence = self.Runtime.Sequence;
                 frame.ServerTick = serverTick;
                 frame.IsFull = isFull;
                 frame.Payload = payload;
-                sender.Get(LocationType.GateSession).Send(playerIdEnumerator.Current, frame);
+                sender.Get(LocationType.GateSession).Send(playerId, frame);
             }
 
             return new SurvivorStateFrameInfo(self.Runtime.Sequence, serverTick, payload);

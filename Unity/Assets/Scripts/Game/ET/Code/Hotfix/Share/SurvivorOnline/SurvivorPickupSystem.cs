@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace ET
 {
     public static class SurvivorPickupSystem
@@ -5,35 +7,10 @@ namespace ET
         public static void TickPickups(this SurvivorWorldComponent self)
         {
             self.Runtime.PickupRemovalStateIds.Clear();
-            using var pickupEnumerator = self.Data.Pickups.GetEnumerator();
-            while (pickupEnumerator.MoveNext())
+            foreach (KeyValuePair<long, SurvivorPickupState> pair in self.Data.Pickups)
             {
-                SurvivorPickupState pickup = pickupEnumerator.Current.Value;
-                bool collected = false;
-                using var playerEnumerator = self.Data.Players.GetEnumerator();
-                while (playerEnumerator.MoveNext())
-                {
-                    SurvivorPlayerState player = playerEnumerator.Current.Value;
-                    if (!player.Alive)
-                    {
-                        continue;
-                    }
-
-                    int deltaX = player.PositionX - pickup.PositionX;
-                    int deltaY = player.PositionY - pickup.PositionY;
-                    long distanceSquared = (long)deltaX * deltaX + (long)deltaY * deltaY;
-                    if (distanceSquared >
-                        (long)SurvivorDefaults.ExperiencePickupRange * SurvivorDefaults.ExperiencePickupRange)
-                    {
-                        continue;
-                    }
-
-                    player.Experience += pickup.Experience;
-                    collected = true;
-                    break;
-                }
-
-                if (collected)
+                SurvivorPickupState pickup = pair.Value;
+                if (self.TryCollectPickup(pickup))
                 {
                     self.Runtime.PickupRemovalStateIds.Add(pickup.StateId);
                 }
@@ -44,6 +21,29 @@ namespace ET
                 self.Data.Pickups.Remove(self.Runtime.PickupRemovalStateIds[index]);
                 self.Data.PickupSetRevision++;
             }
+        }
+
+        private static bool TryCollectPickup(this SurvivorWorldComponent self, SurvivorPickupState pickup)
+        {
+            long pickupRangeSquared = (long)SurvivorDefaults.ExperiencePickupRange * SurvivorDefaults.ExperiencePickupRange;
+            foreach (KeyValuePair<long, SurvivorPlayerState> pair in self.Data.Players)
+            {
+                SurvivorPlayerState player = pair.Value;
+                if (!player.Alive)
+                {
+                    continue;
+                }
+
+                if (SurvivorMath.DistanceSquared(player.PositionX, player.PositionY, pickup.PositionX, pickup.PositionY) > pickupRangeSquared)
+                {
+                    continue;
+                }
+
+                player.Experience += pickup.Experience;
+                return true;
+            }
+
+            return false;
         }
     }
 }

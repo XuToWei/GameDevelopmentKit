@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 
 namespace ET.Client
@@ -56,104 +57,56 @@ namespace ET.Client
 
             SurvivorWorldData world = self.Client.WorldComponent.Data;
             self.Runtime.SeenStateIds.Clear();
-
-            using var playerEnumerator = world.Players.GetEnumerator();
-            while (playerEnumerator.MoveNext())
+            foreach (KeyValuePair<long, SurvivorPlayerState> pair in world.Players)
             {
-                self.SyncPlayerEntry(playerEnumerator.Current.Value);
+                self.SyncViewEntry(pair.Value, pair.Value.StateId, ShowPlayerViewAsync);
             }
 
-            using var monsterEnumerator = world.Monsters.GetEnumerator();
-            while (monsterEnumerator.MoveNext())
+            foreach (KeyValuePair<long, SurvivorMonsterState> pair in world.Monsters)
             {
-                self.SyncMonsterEntry(monsterEnumerator.Current.Value);
+                self.SyncViewEntry(pair.Value, pair.Value.StateId, ShowMonsterViewAsync);
             }
 
-            using var projectileEnumerator = world.Projectiles.GetEnumerator();
-            while (projectileEnumerator.MoveNext())
+            foreach (KeyValuePair<long, SurvivorProjectileState> pair in world.Projectiles)
             {
-                self.SyncProjectileEntry(projectileEnumerator.Current.Value);
+                self.SyncViewEntry(pair.Value, pair.Value.StateId, ShowProjectileViewAsync);
             }
 
-            using var pickupEnumerator = world.Pickups.GetEnumerator();
-            while (pickupEnumerator.MoveNext())
+            foreach (KeyValuePair<long, SurvivorPickupState> pair in world.Pickups)
             {
-                self.SyncPickupEntry(pickupEnumerator.Current.Value);
+                self.SyncViewEntry(pair.Value, pair.Value.StateId, ShowPickupViewAsync);
             }
 
             self.RemoveMissingViewEntries();
         }
 
-        private static void SyncPlayerEntry(this SurvivorViewEntityManagerComponent self, SurvivorPlayerState state)
+        private static void SyncViewEntry<TEntry, TState>(this SurvivorViewEntityManagerComponent self, TState state, long stateId, Func<TEntry, UniTask> showAsync) where TEntry : Entity, IAwake<TState>, ISurvivorViewEntry<TState>
         {
-            self.Runtime.SeenStateIds.Add(state.StateId);
-            SurvivorPlayerEntry entry = self.Client.GetChild<SurvivorPlayerEntry>(state.StateId);
+            self.Runtime.SeenStateIds.Add(stateId);
+            TEntry entry = self.Client.GetChild<TEntry>(stateId);
             if (entry != null)
             {
                 entry.State = state;
                 return;
             }
 
-            ShowPlayerViewAsync(self.Client.AddChildWithId<SurvivorPlayerEntry, SurvivorPlayerState>(state.StateId, state)).Forget();
-        }
-
-        private static void SyncMonsterEntry(this SurvivorViewEntityManagerComponent self, SurvivorMonsterState state)
-        {
-            self.Runtime.SeenStateIds.Add(state.StateId);
-            SurvivorMonsterEntry entry = self.Client.GetChild<SurvivorMonsterEntry>(state.StateId);
-            if (entry != null)
-            {
-                entry.State = state;
-                return;
-            }
-
-            ShowMonsterViewAsync(self.Client.AddChildWithId<SurvivorMonsterEntry, SurvivorMonsterState>(state.StateId, state)).Forget();
-        }
-
-        private static void SyncProjectileEntry(this SurvivorViewEntityManagerComponent self, SurvivorProjectileState state)
-        {
-            self.Runtime.SeenStateIds.Add(state.StateId);
-            SurvivorProjectileEntry entry = self.Client.GetChild<SurvivorProjectileEntry>(state.StateId);
-            if (entry != null)
-            {
-                entry.State = state;
-                return;
-            }
-
-            ShowProjectileViewAsync(self.Client.AddChildWithId<SurvivorProjectileEntry, SurvivorProjectileState>(state.StateId, state)).Forget();
-        }
-
-        private static void SyncPickupEntry(this SurvivorViewEntityManagerComponent self, SurvivorPickupState state)
-        {
-            self.Runtime.SeenStateIds.Add(state.StateId);
-            SurvivorPickupEntry entry = self.Client.GetChild<SurvivorPickupEntry>(state.StateId);
-            if (entry != null)
-            {
-                entry.State = state;
-                return;
-            }
-
-            ShowPickupViewAsync(self.Client.AddChildWithId<SurvivorPickupEntry, SurvivorPickupState>(state.StateId, state)).Forget();
+            showAsync(self.Client.AddChildWithId<TEntry, TState>(stateId, state)).Forget();
         }
 
         private static void RemoveMissingViewEntries(this SurvivorViewEntityManagerComponent self)
         {
             self.Runtime.RemovalStateIds.Clear();
-            using var entryEnumerator = self.Client.Children.Values.GetEnumerator();
-            while (entryEnumerator.MoveNext())
+            foreach (Entity entry in self.Client.Children.Values)
             {
-                Entity entry = entryEnumerator.Current;
                 if (IsManagedEntry(entry) && !self.Runtime.SeenStateIds.Contains(entry.Id))
                 {
                     self.Runtime.RemovalStateIds.Add(entry.Id);
                 }
             }
 
-            self.Runtime.Index = 0;
-            while (self.Runtime.Index < self.Runtime.RemovalStateIds.Count)
+            for (int index = 0; index < self.Runtime.RemovalStateIds.Count; index++)
             {
-                self.Client.RemoveChild(self.Runtime.RemovalStateIds[self.Runtime.Index]);
-                self.Runtime.Index++;
+                self.Client.RemoveChild(self.Runtime.RemovalStateIds[index]);
             }
         }
 

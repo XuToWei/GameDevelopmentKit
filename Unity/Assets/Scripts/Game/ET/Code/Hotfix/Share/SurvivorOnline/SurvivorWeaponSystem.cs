@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace ET
 {
@@ -6,10 +7,9 @@ namespace ET
     {
         public static void TickWeapons(this SurvivorWorldComponent self)
         {
-            using var playerEnumerator = self.Data.Players.GetEnumerator();
-            while (playerEnumerator.MoveNext())
+            foreach (KeyValuePair<long, SurvivorPlayerState> pair in self.Data.Players)
             {
-                SurvivorPlayerState player = playerEnumerator.Current.Value;
+                SurvivorPlayerState player = pair.Value;
                 if (!player.Alive)
                 {
                     continue;
@@ -32,38 +32,20 @@ namespace ET
                 return;
             }
 
-            self.Runtime.SwordWaveHitStateIds.Clear();
-            using var monsterEnumerator = self.Data.Monsters.GetEnumerator();
-            while (monsterEnumerator.MoveNext())
+            foreach (KeyValuePair<long, SurvivorMonsterState> pair in self.Data.Monsters)
             {
-                SurvivorMonsterState monster = monsterEnumerator.Current.Value;
+                SurvivorMonsterState monster = pair.Value;
                 if (!monster.Alive)
                 {
                     continue;
                 }
 
-                if (SurvivorMath.Abs(monster.PositionX - player.PositionX) >
-                    SurvivorDefaults.SwordWaveRangeX + SurvivorDefaults.MonsterCollisionRadius)
+                if (!SurvivorMath.Overlaps(player.PositionX, player.PositionY, SurvivorDefaults.SwordWaveRangeX, SurvivorDefaults.SwordWaveRangeY, monster.PositionX, monster.PositionY, SurvivorDefaults.MonsterCollisionRadius, SurvivorDefaults.MonsterCollisionRadius))
                 {
                     continue;
                 }
 
-                if (SurvivorMath.Abs(monster.PositionY - player.PositionY) >
-                    SurvivorDefaults.SwordWaveRangeY + SurvivorDefaults.MonsterCollisionRadius)
-                {
-                    continue;
-                }
-
-                self.Runtime.SwordWaveHitStateIds.Add(monster.StateId);
-            }
-
-            for (int index = 0; index < self.Runtime.SwordWaveHitStateIds.Count; index++)
-            {
-                long stateId = self.Runtime.SwordWaveHitStateIds[index];
-                if (self.Data.Monsters.TryGetValue(stateId, out SurvivorMonsterState monster))
-                {
-                    monster.Hp -= SurvivorDefaults.SwordWaveDamage;
-                }
+                monster.Hp -= SurvivorDefaults.SwordWaveDamage;
             }
 
             player.SwordWaveRevision++;
@@ -104,18 +86,15 @@ namespace ET
         {
             SurvivorMonsterState targetMonster = null;
             long nearestDistanceSquared = long.MaxValue;
-            using var monsterEnumerator = self.Data.Monsters.GetEnumerator();
-            while (monsterEnumerator.MoveNext())
+            foreach (KeyValuePair<long, SurvivorMonsterState> pair in self.Data.Monsters)
             {
-                SurvivorMonsterState monster = monsterEnumerator.Current.Value;
+                SurvivorMonsterState monster = pair.Value;
                 if (!monster.Alive)
                 {
                     continue;
                 }
 
-                long deltaX = monster.PositionX - player.PositionX;
-                long deltaY = monster.PositionY - player.PositionY;
-                long distanceSquared = deltaX * deltaX + deltaY * deltaY;
+                long distanceSquared = SurvivorMath.DistanceSquared(monster.PositionX, monster.PositionY, player.PositionX, player.PositionY);
                 if (distanceSquared > nearestDistanceSquared ||
                     distanceSquared == nearestDistanceSquared && targetMonster != null && monster.StateId >= targetMonster.StateId)
                 {

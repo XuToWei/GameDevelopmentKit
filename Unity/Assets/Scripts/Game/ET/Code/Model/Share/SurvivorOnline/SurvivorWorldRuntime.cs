@@ -31,8 +31,6 @@ namespace ET
 
         public List<long> ProjectileRemovalStateIds { get; } = new();
 
-        public List<long> SwordWaveHitStateIds { get; } = new();
-
         public List<long> PickupRemovalStateIds { get; } = new();
 
         public void Dispose()

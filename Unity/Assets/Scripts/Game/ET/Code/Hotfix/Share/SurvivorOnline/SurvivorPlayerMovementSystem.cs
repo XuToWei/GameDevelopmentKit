@@ -1,13 +1,14 @@
+using System.Collections.Generic;
+
 namespace ET
 {
     public static class SurvivorPlayerMovementSystem
     {
         public static void TickPlayerMovement(this SurvivorWorldComponent self)
         {
-            using var playerEnumerator = self.Data.Players.GetEnumerator();
-            while (playerEnumerator.MoveNext())
+            foreach (KeyValuePair<long, SurvivorPlayerState> pair in self.Data.Players)
             {
-                SurvivorPlayerState player = playerEnumerator.Current.Value;
+                SurvivorPlayerState player = pair.Value;
                 if (!player.Alive)
                 {
                     continue;

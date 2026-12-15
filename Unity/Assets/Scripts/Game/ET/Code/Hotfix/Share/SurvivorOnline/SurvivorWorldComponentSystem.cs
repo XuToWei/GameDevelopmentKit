@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace ET
 {
     [EntitySystemOf(typeof(SurvivorWorldComponent))]
@@ -65,10 +67,9 @@ namespace ET
         {
             self.DetachStateReactions();
             SurvivorWorldFactory.ResetForLobby(self.Data);
-            using var playerEnumerator = self.Data.Players.GetEnumerator();
-            while (playerEnumerator.MoveNext())
+            foreach (KeyValuePair<long, SurvivorPlayerState> pair in self.Data.Players)
             {
-                self.AttachPlayerReaction(playerEnumerator.Current.Value);
+                self.AttachPlayerReaction(pair.Value);
             }
         }
 

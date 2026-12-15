@@ -24,46 +24,21 @@ namespace ET
 
         public static SurvivorPlayerState CreatePlayer(long stateId, long playerId, string displayName)
         {
-            return new SurvivorPlayerState
+            SurvivorPlayerState player = new SurvivorPlayerState
             {
                 StateId = stateId,
                 PlayerId = playerId,
-                LastInputSequence = 0,
                 DisplayName = displayName,
-                PositionX = 0,
-                PositionY = 0,
-                MoveX = 0,
-                MoveY = 0,
-                Hp = SurvivorDefaults.PlayerMaxHp,
-                MaxHp = SurvivorDefaults.PlayerMaxHp,
-                Level = 1,
-                Experience = 0,
-                AutoFireCooldown = 0,
-                SwordWaveCooldown = 0,
-                SwordWaveRevision = 0,
-                Alive = true,
-                AutoFireLevel = 0,
-                PowerShotLevel = 0,
-                SwiftStepLevel = 0,
-                UnspentSkillPoints = 0,
-                SkillChoice1 = SurvivorSkillType.None,
-                SkillChoice2 = SurvivorSkillType.None,
-                SkillChoice3 = SurvivorSkillType.None,
-                SkillChoiceRevision = 0,
             };
+            ResetPlayerForLobby(player);
+            return player;
         }
 
         public static void ResetForLobby(SurvivorWorldData world)
         {
-            List<long> playerIds = new(world.Players.Keys);
-            for (int index = 0; index < playerIds.Count; index++)
+            foreach (KeyValuePair<long, SurvivorPlayerState> pair in world.Players)
             {
-                long playerId = playerIds[index];
-                SurvivorPlayerState previous = world.Players[playerId];
-                world.Players[playerId] = CreatePlayer(
-                    previous.StateId,
-                    previous.PlayerId,
-                    previous.DisplayName);
+                ResetPlayerForLobby(pair.Value);
             }
 
             world.Monsters.Clear();
@@ -76,6 +51,31 @@ namespace ET
             world.ProjectileSetRevision++;
             world.PickupSetRevision++;
             world.Phase = SurvivorRoomPhase.Lobby;
+        }
+
+        public static void ResetPlayerForLobby(SurvivorPlayerState player)
+        {
+            player.LastInputSequence = 0;
+            player.PositionX = 0;
+            player.PositionY = 0;
+            player.MoveX = 0;
+            player.MoveY = 0;
+            player.Hp = SurvivorDefaults.PlayerMaxHp;
+            player.MaxHp = SurvivorDefaults.PlayerMaxHp;
+            player.Level = 1;
+            player.Experience = 0;
+            player.AutoFireCooldown = 0;
+            player.SwordWaveCooldown = 0;
+            player.SwordWaveRevision = 0;
+            player.Alive = true;
+            player.AutoFireLevel = 0;
+            player.PowerShotLevel = 0;
+            player.SwiftStepLevel = 0;
+            player.UnspentSkillPoints = 0;
+            player.SkillChoice1 = SurvivorSkillType.None;
+            player.SkillChoice2 = SurvivorSkillType.None;
+            player.SkillChoice3 = SurvivorSkillType.None;
+            player.SkillChoiceRevision = 0;
         }
 
         public static SurvivorMonsterState CreateMonster(long stateId, int positionX, int positionY)

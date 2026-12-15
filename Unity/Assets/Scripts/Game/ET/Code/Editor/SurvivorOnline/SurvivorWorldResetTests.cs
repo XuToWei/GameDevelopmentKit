@@ -49,6 +49,7 @@ namespace ET.Tests
             Assert.That(world.Pickups, Is.Empty);
 
             SurvivorPlayerState reset = world.Players[player.PlayerId];
+            Assert.That(reset, Is.SameAs(player));
             Assert.That(reset.StateId, Is.EqualTo(player.StateId));
             Assert.That(reset.PlayerId, Is.EqualTo(player.PlayerId));
             Assert.That(reset.DisplayName, Is.EqualTo(player.DisplayName));

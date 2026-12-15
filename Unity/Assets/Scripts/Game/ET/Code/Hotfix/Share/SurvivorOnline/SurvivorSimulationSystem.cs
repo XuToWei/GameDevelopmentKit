@@ -42,10 +42,9 @@ namespace ET
         private static void ObserveStateReactions(this SurvivorWorldComponent self)
         {
             self.Runtime.ObserverIds.Clear();
-            using var observerEnumerator = self.Children.Values.GetEnumerator();
-            while (observerEnumerator.MoveNext())
+            foreach (Entity child in self.Children.Values)
             {
-                self.Runtime.ObserverIds.Add(observerEnumerator.Current.Id);
+                self.Runtime.ObserverIds.Add(child.Id);
             }
             for (int index = 0; index < self.Runtime.ObserverIds.Count; index++)
             {

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace ET
 {
     public static class SurvivorMonsterSystem
@@ -9,19 +11,7 @@ namespace ET
                 return;
             }
 
-            int spawnPositionX;
-            int spawnPositionY;
-            if ((self.NextRandom() & 1) == 0)
-            {
-                spawnPositionX = (self.NextRandom() & 1) == 0 ? -SurvivorDefaults.SpawnDistance : SurvivorDefaults.SpawnDistance;
-                spawnPositionY = self.NextRandom() % (SurvivorDefaults.SpawnDistance * 2 + 1) - SurvivorDefaults.SpawnDistance;
-            }
-            else
-            {
-                spawnPositionX = self.NextRandom() % (SurvivorDefaults.SpawnDistance * 2 + 1) - SurvivorDefaults.SpawnDistance;
-                spawnPositionY = (self.NextRandom() & 1) == 0 ? -SurvivorDefaults.SpawnDistance : SurvivorDefaults.SpawnDistance;
-            }
-
+            ChooseSpawnPosition(self, out int spawnPositionX, out int spawnPositionY);
             long stateId = self.AllocateStateId();
             SurvivorMonsterState monster = SurvivorWorldFactory.CreateMonster(stateId, spawnPositionX, spawnPositionY);
             self.Data.Monsters.Add(stateId, monster);
@@ -31,38 +21,15 @@ namespace ET
 
         public static void TickMonsterMovementAndContact(this SurvivorWorldComponent self)
         {
-            using var monsterEnumerator = self.Data.Monsters.GetEnumerator();
-            while (monsterEnumerator.MoveNext())
+            foreach (KeyValuePair<long, SurvivorMonsterState> pair in self.Data.Monsters)
             {
-                SurvivorMonsterState monster = monsterEnumerator.Current.Value;
+                SurvivorMonsterState monster = pair.Value;
                 if (!monster.Alive)
                 {
                     continue;
                 }
 
-                SurvivorPlayerState targetPlayer = null;
-                int nearestDistance = int.MaxValue;
-                using var playerEnumerator = self.Data.Players.GetEnumerator();
-                while (playerEnumerator.MoveNext())
-                {
-                    SurvivorPlayerState player = playerEnumerator.Current.Value;
-                    if (!player.Alive)
-                    {
-                        continue;
-                    }
-
-                    int deltaX = player.PositionX - monster.PositionX;
-                    int deltaY = player.PositionY - monster.PositionY;
-                    int distance = SurvivorMath.Abs(deltaX) + SurvivorMath.Abs(deltaY);
-                    if (distance >= nearestDistance)
-                    {
-                        continue;
-                    }
-
-                    nearestDistance = distance;
-                    targetPlayer = player;
-                }
-
+                SurvivorPlayerState targetPlayer = self.FindNearestAlivePlayer(monster);
                 if (targetPlayer == null)
                 {
                     continue;
@@ -73,12 +40,51 @@ namespace ET
                 int targetDeltaY = targetPlayer.PositionY - monster.PositionY;
                 monster.PositionX += SurvivorMath.Sign(targetDeltaX) * SurvivorDefaults.MonsterMovePerTick;
                 monster.PositionY += SurvivorMath.Sign(targetDeltaY) * SurvivorDefaults.MonsterMovePerTick;
-                if (SurvivorMath.Abs(targetDeltaX) <= SurvivorDefaults.PlayerCollisionRadius + SurvivorDefaults.MonsterCollisionRadius &&
-                    SurvivorMath.Abs(targetDeltaY) <= SurvivorDefaults.PlayerCollisionRadius + SurvivorDefaults.MonsterCollisionRadius)
+                if (SurvivorMath.Overlaps(monster.PositionX, monster.PositionY, SurvivorDefaults.MonsterCollisionRadius, SurvivorDefaults.MonsterCollisionRadius, targetPlayer.PositionX, targetPlayer.PositionY, SurvivorDefaults.PlayerCollisionRadius, SurvivorDefaults.PlayerCollisionRadius))
                 {
                     targetPlayer.Hp -= SurvivorDefaults.MonsterContactDamagePerTick;
                 }
             }
+        }
+
+        private static SurvivorPlayerState FindNearestAlivePlayer(this SurvivorWorldComponent self, SurvivorMonsterState monster)
+        {
+            SurvivorPlayerState targetPlayer = null;
+            int nearestDistance = int.MaxValue;
+            foreach (KeyValuePair<long, SurvivorPlayerState> pair in self.Data.Players)
+            {
+                SurvivorPlayerState player = pair.Value;
+                if (!player.Alive)
+                {
+                    continue;
+                }
+
+                int distance = SurvivorMath.Abs(player.PositionX - monster.PositionX) +
+                        SurvivorMath.Abs(player.PositionY - monster.PositionY);
+                if (distance >= nearestDistance)
+                {
+                    continue;
+                }
+
+                nearestDistance = distance;
+                targetPlayer = player;
+            }
+
+            return targetPlayer;
+        }
+
+        private static void ChooseSpawnPosition(SurvivorWorldComponent self, out int spawnPositionX, out int spawnPositionY)
+        {
+            int extent = SurvivorDefaults.SpawnDistance;
+            if ((self.NextRandom() & 1) == 0)
+            {
+                spawnPositionX = (self.NextRandom() & 1) == 0 ? -extent : extent;
+                spawnPositionY = self.NextRandom() % (extent * 2 + 1) - extent;
+                return;
+            }
+
+            spawnPositionX = self.NextRandom() % (extent * 2 + 1) - extent;
+            spawnPositionY = (self.NextRandom() & 1) == 0 ? -extent : extent;
         }
     }
 }
