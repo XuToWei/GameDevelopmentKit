@@ -93,21 +93,22 @@ namespace UnityGameFramework.Extension.Editor
 
         private void OptimizeFileSystem()
         {
-#if UNITY_WEBGL
-            Resource[] resources = m_ResourceCollection.GetResources();
-            int count = resources.Length;
-            for (int i = 0; i < count; i++)
+            if (Application.platform == RuntimePlatform.WebGLPlayer)
             {
-                int cur = i + 1;
-                EditorUtility.DisplayProgressBar("OptimizeFileSystem", Utility.Text.Format("{0}/{1} processing...", cur, count), (float)cur / count);
-                Resource resource = resources[i];
-                if (!string.IsNullOrEmpty(resource.FileSystem))
+                Resource[] resources = m_ResourceCollection.GetResources();
+                int count = resources.Length;
+                for (int i = 0; i < count; i++)
                 {
-                    resource.FileSystem = null;
-                    Debug.Log($"UNITY_WEBGL下删除资源\"{resource.Name}\"的文件系统");
+                    int cur = i + 1;
+                    EditorUtility.DisplayProgressBar("OptimizeFileSystem", Utility.Text.Format("{0}/{1} processing...", cur, count), (float)cur / count);
+                    Resource resource = resources[i];
+                    if (!string.IsNullOrEmpty(resource.FileSystem))
+                    {
+                        resource.FileSystem = null;
+                        Debug.Log($"UNITY_WEBGL下删除资源\"{resource.Name}\"的文件系统");
+                    }
                 }
             }
-#endif
             EditorUtility.ClearProgressBar();
         }
 

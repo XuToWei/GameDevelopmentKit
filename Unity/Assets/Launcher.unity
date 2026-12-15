@@ -160,9 +160,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 288724288}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 43823f1cc63fb3b49a5659ca1e8a9628, type: 3}
+  m_Script: {fileID: 11500000, guid: 7e4c1a8b6d2f4c9ea3b5d8071f246e90, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityGameFramework.Runtime::UnityGameFramework.Runtime.DefaultSettingHelper
+  m_EditorClassIdentifier: UnityGameFramework.Extension::UnityGameFramework.Extension.SettingHelper
 --- !u!1 &1216277725
 GameObject:
   m_ObjectHideFlags: 0

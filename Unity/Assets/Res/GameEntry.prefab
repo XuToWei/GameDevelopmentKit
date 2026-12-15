@@ -1211,7 +1211,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 11459312, guid: adb3eb1c35fcff14f89fba7b05c9d71c, type: 3}
       propertyPath: m_SettingHelperTypeName
-      value: UnityGameFramework.Runtime.DefaultSettingHelper
+      value: UnityGameFramework.Extension.SettingHelper
       objectReference: {fileID: 0}
     - target: {fileID: 11461162, guid: adb3eb1c35fcff14f89fba7b05c9d71c, type: 3}
       propertyPath: m_EnableStrictCheck

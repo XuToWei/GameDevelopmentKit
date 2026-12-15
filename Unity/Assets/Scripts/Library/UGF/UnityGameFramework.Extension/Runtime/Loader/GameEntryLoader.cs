@@ -1,7 +1,12 @@
+using System;
 using System.Collections;
 using GameFramework;
 using UnityEngine;
 using UnityGameFramework.Runtime;
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEditor.SceneManagement;
+#endif
 #if UNITY_WEBGL && !UNITY_EDITOR
 using UnityEngine.Networking;
 using Utility = GameFramework.Utility;
@@ -16,11 +21,17 @@ namespace UnityGameFramework.Extension
     {
         public const string LauncherResourceGroupName = "Launcher";
         public const string LauncherResourceName = "Auto/Launcher";
-#if UNITY_WEBGL
-        public const string GameEntryPrefabAssetPath = "Assets/Res/GameEntry.WebGL.prefab";
-#else
-        public const string GameEntryPrefabAssetPath = "Assets/Res/GameEntry.prefab";
-#endif
+        public static string GameEntryPrefabAssetPath
+        {
+            get
+            {
+                if (Application.platform == RuntimePlatform.WebGLPlayer)
+                {
+                    return "Assets/Res/GameEntry.WebGL.prefab";
+                }
+                return "Assets/Res/GameEntry.prefab";
+            }
+        }
 
         private const string LauncherResourceSavePathKey = "Setting.LauncherResourceSavePath";
         
@@ -33,6 +44,70 @@ namespace UnityGameFramework.Extension
         private bool m_EditorResourceMode;
         [SerializeField]
         private bool m_EnableEditorCodeBytesMode;
+
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            EditorApplication.delayCall += DelayRefresh;
+        }
+
+        private void DelayRefresh()
+        {
+            EditorApplication.delayCall -= DelayRefresh;
+            if (this == null)
+            {
+                return;
+            }
+
+            Refresh();
+        }
+
+        /// <summary>
+        /// 刷新默认 GameEntry Prefab，并同步 SettingHelper 类型后保存场景。
+        /// </summary>
+        public void Refresh()
+        {
+            m_DefaultGameEntryPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(GameEntryPrefabAssetPath);
+            if (m_DefaultGameEntryPrefab == null)
+            {
+                throw new GameFrameworkException(Utility.Text.Format("Can not load GameEntry prefab '{0}'.", GameEntryPrefabAssetPath));
+            }
+
+            SettingComponent settingComponent = m_DefaultGameEntryPrefab.GetComponentInChildren<SettingComponent>(true);
+            if (settingComponent == null)
+            {
+                throw new GameFrameworkException("Setting component is invalid.");
+            }
+
+            if (m_SettingHelper == null)
+            {
+                throw new GameFrameworkException("Setting helper is invalid.");
+            }
+
+            using (SerializedObject serializedObject = new SerializedObject(settingComponent))
+            {
+                string helperTypeName = serializedObject.FindProperty("m_SettingHelperTypeName").stringValue;
+                Type helperType = Utility.Assembly.GetType(helperTypeName);
+                if (helperType == null)
+                {
+                    throw new GameFrameworkException(Utility.Text.Format("Can not find setting helper type '{0}'.", helperTypeName));
+                }
+
+                if (m_SettingHelper.GetType() != helperType)
+                {
+                    GameObject helperGameObject = m_SettingHelper.gameObject;
+                    DestroyImmediate(m_SettingHelper);
+                    m_SettingHelper = helperGameObject.AddComponent(helperType) as SettingHelperBase;
+                }
+            }
+
+            EditorUtility.SetDirty(this);
+            if (gameObject.scene.IsValid())
+            {
+                EditorSceneManager.SaveScene(gameObject.scene);
+            }
+        }
+#endif
 
         private IEnumerator Start()
         {
@@ -72,7 +147,7 @@ namespace UnityGameFramework.Extension
                     yield return assetBundleCreateRequest;
                     bundle = assetBundleCreateRequest.assetBundle;
 #endif
-                    Object gameEntryPrefab = m_DefaultGameEntryPrefab;
+                    UnityEngine.Object gameEntryPrefab = m_DefaultGameEntryPrefab;
                     if (bundle == null)
                     {
                         Log.Error("GameEntryLoader load asset bundle '{0}' failure.", resourcePath);
