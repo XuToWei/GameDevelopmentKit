@@ -7,12 +7,11 @@ namespace UnityGameFramework.Extension.Editor
 {
     public static class EntryUtility
     {
-        public const string EntryPrefabPath = "Assets/Res/GameEntry.prefab";
         public const string LauncherScenePath = "Assets/Launcher.unity";
 
         public static ResourceMode GetEntryResourceMode()
         {
-            using var reader = new StreamReader(EntryPrefabPath);
+            using var reader = new StreamReader(GameEntryLoader.GameEntryPrefabAssetPath);
             for (int i = 0; i < int.MaxValue; i++)
             {
                 string line = reader.ReadLine();
