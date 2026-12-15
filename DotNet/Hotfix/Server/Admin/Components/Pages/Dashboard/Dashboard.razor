@@ -1,7 +1,6 @@
 @page "/"
-@inject ServerMonitorService MonitorService
+@inject ServerService Servers
 @inject ServerMonitorNotifier Notifier
-@inject ProcessManagerService ProcessManager
 @inject VersionService VersionService
 @inject AgentActorService AgentService
 @implements IDisposable
@@ -55,8 +54,8 @@
     <div class="metric-card metric-neutral">
         <div class="metric-icon"><MudIcon Icon="@Icons.Material.Filled.Engineering" /></div>
         <div class="metric-label">维护模式</div>
-        <div class="metric-value metric-text-value">@(ProcessManager.MaintenanceMode ? "已开启" : "未开启")</div>
-        <div class="metric-foot">@(ProcessManager.MaintenanceMode ? "后台启动已禁用" : "允许后台启动")</div>
+        <div class="metric-value metric-text-value">@(Servers.MaintenanceMode ? "已开启" : "未开启")</div>
+        <div class="metric-foot">@(Servers.MaintenanceMode ? "后台启动已禁用" : "允许后台启动")</div>
     </div>
 </div>
 
@@ -176,7 +175,7 @@
         _servers = Notifier.GetServers();
         if (!_servers.Any())
         {
-            _servers = MonitorService.GetServerStatus();
+            _servers = Servers.GetAllServers();
         }
         _totalServers = _servers.Count;
         _runningServers = _servers.Count(s => s.Status == ServerStatus.Running);

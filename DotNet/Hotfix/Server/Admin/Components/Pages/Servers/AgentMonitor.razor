@@ -1,7 +1,7 @@
 @page "/servers/agents"
 @inject AgentActorService AgentService
 @inject ServerMonitorNotifier Notifier
-@inject ProcessManagerService ProcessManager
+@inject ServerService Servers
 @inject ISnackbar Snackbar
 @implements IDisposable
 
@@ -113,7 +113,7 @@
     private void RefreshData()
     {
         var agents = ET.Tables.Instance.DTStartSceneConfig.Agents;
-        var allServers = ProcessManager.GetAllServers();
+        var allServers = Servers.GetAllServers();
 
         _agents = agents.Select(a =>
         {

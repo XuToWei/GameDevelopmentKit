@@ -1,8 +1,7 @@
 @page "/servers/{ProcessId:int}"
 @inject NavigationManager Navigation
-@inject ServerMonitorService MonitorService
+@inject ServerService Servers
 @inject ServerMonitorNotifier Notifier
-@inject ProcessManagerService ProcessManager
 @inject ISnackbar Snackbar
 @implements IDisposable
 
@@ -174,16 +173,16 @@ else
 
     private async Task RefreshData()
     {
-        _server = MonitorService.GetServerDetails(ProcessId);
+        _server = Servers.GetAllServers().FirstOrDefault(s => s.ProcessId == ProcessId);
         _fibers = Notifier.GetFibers(ProcessId);
         _scenes = Notifier.GetScenes(ProcessId);
         if (!_fibers.Any())
         {
-            _fibers = await MonitorService.GetFibersAsync(ProcessId);
+            _fibers = await Servers.GetFibersAsync(ProcessId);
         }
         if (!_scenes.Any())
         {
-            _scenes = await MonitorService.GetScenesAsync(ProcessId);
+            _scenes = await Servers.GetScenesAsync(ProcessId);
         }
         StateHasChanged();
     }
@@ -249,21 +248,21 @@ else
 
     private async Task StartServer()
     {
-        var success = await ProcessManager.StartServerAsync(ProcessId);
+        var success = await Servers.StartServerAsync(ProcessId);
         Snackbar.Add(success ? "启动指令已发送" : "启动失败", success ? Severity.Success : Severity.Error);
         await RefreshData();
     }
 
     private async Task StopServer()
     {
-        var success = await ProcessManager.StopServerAsync(ProcessId);
+        var success = await Servers.StopServerAsync(ProcessId);
         Snackbar.Add(success ? "已停止" : "停止失败", success ? Severity.Info : Severity.Error);
         await RefreshData();
     }
 
     private async Task RestartServer()
     {
-        var success = await ProcessManager.RestartServerAsync(ProcessId);
+        var success = await Servers.RestartServerAsync(ProcessId);
         Snackbar.Add(success ? "已重启" : "重启失败", success ? Severity.Success : Severity.Error);
         await RefreshData();
     }
