@@ -9,6 +9,9 @@ using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 using UnityGameFramework.Runtime;
 using Utility = GameFramework.Utility;
+#if UNITY_WEBGL && (WEIXINMINIGAME || UNITY_WECHATMINIGAME) && !UNITY_EDITOR
+using WeChatWASM;
+#endif
 
 namespace UnityGameFramework.Extension
 {
@@ -158,12 +161,19 @@ namespace UnityGameFramework.Extension
 
             m_FileFullPath = fullPath;
 #if UNITY_WEBGL && !UNITY_EDITOR
+#if WEIXINMINIGAME || UNITY_WECHATMINIGAME
+            m_AssetBundleWebRequest = WXAssetBundle.GetAssetBundle(Utility.Path.GetRemotePath(fullPath));
+            m_AssetBundleWebRequest.disposeDownloadHandlerOnDispose = false;
+            m_AssetBundleWebRequest.SendWebRequest();
+            return;
+#else
             if (GetResourceComponent().ResourceMode == ResourceMode.Package)
             {
                 m_AssetBundleWebRequest = UnityWebRequestAssetBundle.GetAssetBundle(Utility.Path.GetRemotePath(fullPath));
                 m_AssetBundleWebRequest.SendWebRequest();
                 return;
             }
+#endif
 #endif
             m_FileAssetBundleCreateRequest = AssetBundle.LoadFromFileAsync(fullPath);
         }
@@ -446,7 +456,12 @@ namespace UnityGameFramework.Extension
                 if (m_AssetBundleWebRequest.isDone)
                 {
                     string error = m_AssetBundleWebRequest.error;
+#if UNITY_WEBGL && (WEIXINMINIGAME || UNITY_WECHATMINIGAME) && !UNITY_EDITOR
+                    DownloadHandlerWXAssetBundle downloadHandler = m_AssetBundleWebRequest.downloadHandler as DownloadHandlerWXAssetBundle;
+                    AssetBundle bundle = downloadHandler != null ? downloadHandler.assetBundle : null;
+#else
                     AssetBundle bundle = string.IsNullOrEmpty(error) ? DownloadHandlerAssetBundle.GetContent(m_AssetBundleWebRequest) : null;
+#endif
                     m_AssetBundleWebRequest.Dispose();
                     m_AssetBundleWebRequest = null;
                     m_LastProgress = 0f;

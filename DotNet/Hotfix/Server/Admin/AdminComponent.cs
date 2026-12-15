@@ -11,12 +11,15 @@ using MudBlazor.Services;
 namespace ET
 {
     /// <summary>
-    /// Admin Web 服务器组件，负责启动 ASP.NET Core Blazor 管理后台
+    /// Admin Fiber 入口：启动 Blazor 后台，并给 ET Handler 暴露 DI 里的 Actor 服务。
     /// </summary>
     public class AdminComponent : Singleton<AdminComponent>, ISingletonAwake
     {
         public AdminActorService AdminActorService { get; private set; }
+
         public AgentActorService AgentActorService { get; private set; }
+
+        private WebApplication app;
 
         public void Awake()
         {
@@ -24,23 +27,17 @@ namespace ET
 
         public async UniTask StartAsync()
         {
-            // 不传 ET 命令行参数给 ASP.NET Core，避免解析冲突
-            var builder = WebApplication.CreateBuilder();
-
-            // Windows EventLog may be unavailable for service accounts. Console logging is
-            // deterministic and is already collected by the process supervisor.
+            WebApplicationBuilder builder = WebApplication.CreateBuilder();
             builder.Logging.ClearProviders();
             builder.Logging.AddConsole();
-
             builder.WebHost.UseStaticWebAssets();
 
-            builder.Services.AddRazorComponents()
-                .AddInteractiveServerComponents();
+            builder.Services.AddRazorComponents().AddInteractiveServerComponents();
             builder.Services.AddCascadingAuthenticationState();
 
-            var dataProtectionPath = Path.Combine(AppContext.BaseDirectory, "Data", "DataProtectionKeys");
+            string dataProtectionPath = Path.Combine(AppContext.BaseDirectory, "Data", "DataProtectionKeys");
             Directory.CreateDirectory(dataProtectionPath);
-            var dataProtection = builder.Services.AddDataProtection()
+            IDataProtectionBuilder dataProtection = builder.Services.AddDataProtection()
                 .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionPath))
                 .SetApplicationName("GameDevelopmentKit.Admin");
             if (OperatingSystem.IsWindows())
@@ -78,51 +75,41 @@ namespace ET
             builder.Services.AddSingleton<AgentActorService>();
             builder.Services.AddSingleton<AdminDatabase>();
             builder.Services.AddSingleton<LogService>();
-            // Authentication state belongs to one Blazor circuit. A singleton would leak a
-            // logged-in user to every connected browser session.
             builder.Services.AddScoped<AuthService>();
-            builder.Services.AddSingleton<ProcessManagerService>();
-            builder.Services.AddSingleton<ServerMonitorService>();
+            builder.Services.AddSingleton<ConfigService>();
+            builder.Services.AddSingleton<ServerService>();
             builder.Services.AddSingleton<ServerMonitorNotifier>();
             builder.Services.AddHostedService<ServerMonitorBackgroundService>();
             builder.Services.AddSingleton<VersionService>();
             builder.Services.AddSingleton<PlayerService>();
-            builder.Services.AddSingleton<ConfigService>();
             builder.Services.AddSingleton<HotReloadService>();
             builder.Services.AddScoped<AuthenticationStateProvider, AdminAuthStateProvider>();
-            builder.Services.AddControllers()
-                .AddApplicationPart(typeof(VersionController).Assembly);
+            builder.Services.AddControllers().AddApplicationPart(typeof(VersionController).Assembly);
             builder.Services.AddHealthChecks();
 
-            var app = builder.Build();
-
-            if (!app.Environment.IsDevelopment())
+            this.app = builder.Build();
+            if (!this.app.Environment.IsDevelopment())
             {
-                app.UseExceptionHandler("/Error");
-                app.UseHsts();
+                this.app.UseExceptionHandler("/Error");
+                this.app.UseHsts();
             }
 
-            app.UseStaticFiles();
-            app.UseAntiforgery();
-            app.UseAuthentication();
-            app.UseAuthorization();
-            app.MapControllers();
-            app.MapHealthChecks("/healthz");
-            app.MapRazorComponents<App>()
-                .AddInteractiveServerRenderMode();
+            this.app.UseStaticFiles();
+            this.app.UseAntiforgery();
+            this.app.UseAuthentication();
+            this.app.UseAuthorization();
+            this.app.MapControllers();
+            this.app.MapHealthChecks("/healthz");
+            this.app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
-            using (var scope = app.Services.CreateScope())
+            using (IServiceScope scope = this.app.Services.CreateScope())
             {
-                var authService = scope.ServiceProvider.GetRequiredService<AuthService>();
-                authService.Initialize();
+                scope.ServiceProvider.GetRequiredService<AuthService>().Initialize();
             }
 
-            this.AdminActorService = app.Services.GetRequiredService<AdminActorService>();
-            this.AgentActorService = app.Services.GetRequiredService<AgentActorService>();
-
-            // 非阻塞启动
-            await app.StartAsync();
-
+            this.AdminActorService = this.app.Services.GetRequiredService<AdminActorService>();
+            this.AgentActorService = this.app.Services.GetRequiredService<AgentActorService>();
+            await this.app.StartAsync();
             Log.Info("Admin web server started");
         }
     }

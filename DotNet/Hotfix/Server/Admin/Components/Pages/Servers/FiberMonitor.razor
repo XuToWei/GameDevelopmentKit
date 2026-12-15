@@ -1,7 +1,6 @@
 @page "/servers/fibers"
-@inject ServerMonitorService MonitorService
+@inject ServerService Servers
 @inject ServerMonitorNotifier Notifier
-@inject ProcessManagerService ProcessManager
 @inject ISnackbar Snackbar
 @implements IDisposable
 
@@ -123,14 +122,13 @@
         _loading = true;
         StateHasChanged();
 
-        var newFibers = new List<FiberInfo>();
-        var servers = ProcessManager.GetAllServers();
-        foreach (var server in servers.Where(s => s.Status == ServerStatus.Running))
+        List<FiberInfo> fibers = new();
+        foreach (ServerInfo server in Servers.GetAllServers().Where(s => s.Status == ServerStatus.Running))
         {
-            var fibers = await MonitorService.GetFibersAsync(server.ProcessId);
-            newFibers.AddRange(fibers);
+            fibers.AddRange(await Servers.GetFibersAsync(server.ProcessId));
         }
-        _fibers = newFibers;
+
+        _fibers = fibers;
 
         _loading = false;
         Snackbar.Add($"已刷新，获取到 {_fibers.Count} 个 Fiber", Severity.Info);

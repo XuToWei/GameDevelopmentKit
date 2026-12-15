@@ -12,7 +12,8 @@ namespace ET.Server
             var startSceneConfig = Tables.Instance.DTStartSceneConfig.Get(Options.Instance.StartConfig, (int)root.Id);
             
             // 开发期间使用OuterIPPort，云服务器因为本机没有OuterIP，所以要改成InnerIPPort，然后在云防火墙中端口映射到InnerIPPort
-            root.AddComponent<RouterComponent, IPEndPoint, string>(startSceneConfig.OuterIPPort, startSceneConfig.StartProcessConfig.InnerIP);
+            IPEndPoint listenAddress = startSceneConfig.StartConfig == "Release" ? startSceneConfig.InnerIPPort : startSceneConfig.OuterIPPort;
+            root.AddComponent<RouterComponent, IPEndPoint, string>(listenAddress, startSceneConfig.StartProcessConfig.InnerIP);
             Log.Console($"Router create: {root.Fiber.Id}");
             await UniTask.CompletedTask;
         }

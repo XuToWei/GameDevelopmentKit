@@ -16,15 +16,15 @@ GameDevelopmentKit is a dual-end (client/server) game development framework for 
 ### Prerequisites
 - .NET 10 SDK (selected by `global.json`); server applications and tools target `net10.0`. Analyzers/source generators retain `netstandard2.0` for Unity compatibility.
 - Aspire: .NET 10 SDK provides DNX and the pinned Aspire CLI bundle (see Book/管理后台.md).
-- Unity 6000.6.7f1 (exact version: `Unity/ProjectSettings/ProjectVersion.txt`)
+- Unity 6000.7.0f1 (see `Unity/ProjectSettings/ProjectVersion.txt`)
 - MongoDB 4.4+ (optional, for server features; required by MongoDB.Driver 3.14)
 - Paid plugin: Odin Inspector 4.1.0.0; use the same version of Odin Validator when installed
-- Unity CLI (optional, for Editor automation); the project includes `com.unity.pipeline` 0.9.1-exp.1
+- Unity CLI (optional, for Editor automation) with the project's `com.unity.pipeline` 1.1.0
 
 ### Running in Editor
 1. Open Unity project, wait for compilation
 2. Open `Kit.sln` in IDE and compile (needed for tools: config export, file server, code analysis)
-3. Click "Launcher" button next to Unity Play button to run ET Demo
+3. Click **Launcher** on the main toolbar to run the ET Demo. If it is hidden, enable **⋮ → Toolbar Extension → Left**.
 
 ### Building
 1. After changing the Unity Editor or HybridCLR package version, reinstall the local IL2CPP environment with `HybridCLR/Installer...` before preparing hot reload.
