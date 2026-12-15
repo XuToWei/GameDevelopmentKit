@@ -302,6 +302,7 @@
       <Asset Guid="f4ec271e525e14ca9927a07e6a2e153d" ResourceName="Entity" />
       <Asset Guid="f51ce754799783c41836961b0a098a38" ResourceName="HybridCLR" />
       <Asset Guid="f5a85bf9d9006a44e9aae59c2350c247" ResourceName="UI.UXTool" />
+      <Asset Guid="f676ff82187a5b24d97ce6ad90ddb85e" ResourceName="Auto/Launcher" />
       <Asset Guid="f7389a115b7e48a4f917e080a4c4273c" ResourceName="HybridCLR" />
       <Asset Guid="f7a0edd8631d02a4482c8ccc87322d35" ResourceName="UI.UXTool" />
       <Asset Guid="fb1f428dbf5a5a647b1b69e59ee6ebdf" ResourceName="UI.UXTool" />

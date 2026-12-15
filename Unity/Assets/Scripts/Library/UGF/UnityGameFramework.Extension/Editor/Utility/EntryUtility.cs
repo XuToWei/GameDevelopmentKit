@@ -2,12 +2,13 @@ using System;
 using System.IO;
 using GameFramework;
 using GameFramework.Resource;
+using UnityGameFramework.Extension;
 
 namespace UnityGameFramework.Extension.Editor
 {
     public static class EntryUtility
     {
-        public const string EntryPrefabPath = "Assets/Res/GameEntry.prefab";
+        public const string EntryPrefabPath = GameEntryLoader.GameEntryPrefabAssetPath;
         public const string LauncherScenePath = "Assets/Launcher.unity";
 
         public static ResourceMode GetEntryResourceMode()

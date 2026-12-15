@@ -8,6 +8,9 @@ using UnityEngine.Networking;
 #endif
 using UnityEngine.SceneManagement;
 using UnityGameFramework.Runtime;
+#if UNITY_WEBGL && (WEIXINMINIGAME || UNITY_WECHATMINIGAME) && !UNITY_EDITOR
+using WeChatWASM;
+#endif
 
 namespace UnityGameFramework.Extension
 {
@@ -93,7 +96,11 @@ namespace UnityGameFramework.Extension
             AssetBundle assetBundle = objectToRelease as AssetBundle;
             if (assetBundle != null)
             {
+#if UNITY_WEBGL && (WEIXINMINIGAME || UNITY_WECHATMINIGAME) && !UNITY_EDITOR
+                assetBundle.WXUnload(true);
+#else
                 assetBundle.Unload(true);
+#endif
                 return;
             }
 

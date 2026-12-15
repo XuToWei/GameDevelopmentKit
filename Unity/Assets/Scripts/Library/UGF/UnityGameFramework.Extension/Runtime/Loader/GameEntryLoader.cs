@@ -2,6 +2,13 @@ using System.Collections;
 using GameFramework;
 using UnityEngine;
 using UnityGameFramework.Runtime;
+#if UNITY_WEBGL && !UNITY_EDITOR
+using UnityEngine.Networking;
+using Utility = GameFramework.Utility;
+#if WEIXINMINIGAME || UNITY_WECHATMINIGAME
+using WeChatWASM;
+#endif
+#endif
 
 namespace UnityGameFramework.Extension
 {
@@ -9,7 +16,11 @@ namespace UnityGameFramework.Extension
     {
         public const string LauncherResourceGroupName = "Launcher";
         public const string LauncherResourceName = "Auto/Launcher";
+#if UNITY_WEBGL
+        public const string GameEntryPrefabAssetPath = "Assets/Res/GameEntry.WebGL.prefab";
+#else
         public const string GameEntryPrefabAssetPath = "Assets/Res/GameEntry.prefab";
+#endif
 
         private const string LauncherResourceSavePathKey = "Setting.LauncherResourceSavePath";
         
@@ -39,20 +50,52 @@ namespace UnityGameFramework.Extension
                 }
                 else
                 {
+                    AssetBundle bundle = null;
+#if UNITY_WEBGL && !UNITY_EDITOR
+                    UnityWebRequest webRequest;
+#if WEIXINMINIGAME || UNITY_WECHATMINIGAME
+                    webRequest = WXAssetBundle.GetAssetBundle(Utility.Path.GetRemotePath(resourcePath));
+#else
+                    webRequest = UnityWebRequestAssetBundle.GetAssetBundle(Utility.Path.GetRemotePath(resourcePath));
+#endif
+                    webRequest.disposeDownloadHandlerOnDispose = false;
+                    yield return webRequest.SendWebRequest();
+#if WEIXINMINIGAME || UNITY_WECHATMINIGAME
+                    DownloadHandlerWXAssetBundle downloadHandler = webRequest.downloadHandler as DownloadHandlerWXAssetBundle;
+                    bundle = downloadHandler != null ? downloadHandler.assetBundle : null;
+#else
+                    bundle = string.IsNullOrEmpty(webRequest.error) ? DownloadHandlerAssetBundle.GetContent(webRequest) : null;
+#endif
+                    webRequest.Dispose();
+#else
                     AssetBundleCreateRequest assetBundleCreateRequest = AssetBundle.LoadFromFileAsync(resourcePath);
                     yield return assetBundleCreateRequest;
-                    if (!assetBundleCreateRequest.isDone)
+                    bundle = assetBundleCreateRequest.assetBundle;
+#endif
+                    Object gameEntryPrefab = m_DefaultGameEntryPrefab;
+                    if (bundle == null)
                     {
-                        throw new GameFrameworkException($"GameEntryLoader load asset bundle '{resourcePath}' failure.");
+                        Log.Error("GameEntryLoader load asset bundle '{0}' failure.", resourcePath);
                     }
-                    AssetBundleRequest assetBundleRequest = assetBundleCreateRequest.assetBundle.LoadAssetAsync<GameObject>(GameEntryPrefabAssetPath);
-                    yield return assetBundleRequest;
-                    if (!assetBundleRequest.isDone)
+                    else
                     {
-                        throw new GameFrameworkException($"GameEntryLoader load asset '{GameEntryPrefabAssetPath}' failure.");
+                        AssetBundleRequest assetBundleRequest = bundle.LoadAssetAsync<GameObject>(GameEntryPrefabAssetPath);
+                        yield return assetBundleRequest;
+                        if (assetBundleRequest.asset == null)
+                        {
+                            Log.Error("GameEntryLoader load asset '{0}' failure.", GameEntryPrefabAssetPath);
+                        }
+                        else
+                        {
+                            gameEntryPrefab = assetBundleRequest.asset;
+                        }
+#if UNITY_WEBGL && (WEIXINMINIGAME || UNITY_WECHATMINIGAME) && !UNITY_EDITOR
+                        bundle.WXUnload(false);
+#else
+                        bundle.Unload(false);
+#endif
                     }
-                    Instantiate(assetBundleRequest.asset, Vector3.zero, Quaternion.identity);
-                    assetBundleCreateRequest.assetBundle.Unload(false);
+                    Instantiate(gameEntryPrefab, Vector3.zero, Quaternion.identity);
                 }
             }
 #if UNITY_EDITOR
@@ -66,7 +109,8 @@ namespace UnityGameFramework.Extension
         {
             if (m_SettingHelper == null)
             {
-                throw new GameFrameworkException("Setting helper is invalid.");
+                Log.Error("Setting helper is invalid.");
+                return string.Empty;
             }
 
             m_SettingHelper.Load();

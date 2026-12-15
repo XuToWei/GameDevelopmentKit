@@ -3,8 +3,10 @@ using GameFramework;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityGameFramework.Editor.ResourceTools;
+using UnityGameFramework.Extension;
 using UnityGameFramework.Extension.Editor;
 
 namespace Game.Editor
@@ -87,6 +89,11 @@ namespace Game.Editor
 #elif UNITY_2022_1_OR_NEWER
             PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.FromBuildTargetGroup(BuildPipeline.GetBuildTargetGroup(buildTarget)), Il2CppCodeGeneration.OptimizeSpeed);
 #endif
+            EditorSceneManager.OpenScene(EntryUtility.LauncherScenePath);
+            SerializedObject serializedObject = new SerializedObject(Object.FindFirstObjectByType<GameEntryLoader>());
+            serializedObject.FindProperty("m_DefaultGameEntryPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(GameEntryLoader.GameEntryPrefabAssetPath);
+            serializedObject.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.SaveOpenScenes();
             BuildReport buildReport = BuildPipeline.BuildPlayer(levels, locationPathName, buildTarget, BuildOptions.None);
             if (buildReport.summary.result != BuildResult.Succeeded)
             {
