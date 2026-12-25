@@ -22,6 +22,10 @@ namespace ET.Client
             self.View.SpriteRenderer.sortingOrder = 10;
             self.CachedTransform.localScale = new Vector3(VisualScale, VisualScale, 1f);
             self.PresentationPosition.Reset();
+            self.CachedTransform.position = self.PresentationPosition.SetTarget(new Vector3(
+                    self.Entry.State.PositionX / 1000f,
+                    self.Entry.State.PositionY / 1000f,
+                    0f));
         }
 
         [UGFEntitySystem]

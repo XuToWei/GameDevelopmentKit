@@ -25,6 +25,7 @@ namespace ET.Client
             self.View.SpriteRenderer.sortingOrder = 5;
             self.CachedTransform.localScale = new Vector3(VisualScale, VisualScale, 1f);
             self.PresentationPosition.Reset();
+            self.OnPositionChanged(self.PositionX, self.PositionY);
         }
 
         [UGFEntitySystem]
