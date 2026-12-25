@@ -59,22 +59,22 @@ namespace ET.Client
             self.Runtime.SeenStateIds.Clear();
             foreach (KeyValuePair<long, SurvivorPlayerState> pair in world.Players)
             {
-                self.SyncViewEntry(pair.Value, pair.Value.StateId, ShowPlayerViewAsync);
+                self.SyncViewEntry<SurvivorPlayerEntry, SurvivorPlayerState>(pair.Value, pair.Value.StateId, ShowPlayerViewAsync);
             }
 
             foreach (KeyValuePair<long, SurvivorMonsterState> pair in world.Monsters)
             {
-                self.SyncViewEntry(pair.Value, pair.Value.StateId, ShowMonsterViewAsync);
+                self.SyncViewEntry<SurvivorMonsterEntry, SurvivorMonsterState>(pair.Value, pair.Value.StateId, ShowMonsterViewAsync);
             }
 
             foreach (KeyValuePair<long, SurvivorProjectileState> pair in world.Projectiles)
             {
-                self.SyncViewEntry(pair.Value, pair.Value.StateId, ShowProjectileViewAsync);
+                self.SyncViewEntry<SurvivorProjectileEntry, SurvivorProjectileState>(pair.Value, pair.Value.StateId, ShowProjectileViewAsync);
             }
 
             foreach (KeyValuePair<long, SurvivorPickupState> pair in world.Pickups)
             {
-                self.SyncViewEntry(pair.Value, pair.Value.StateId, ShowPickupViewAsync);
+                self.SyncViewEntry<SurvivorPickupEntry, SurvivorPickupState>(pair.Value, pair.Value.StateId, ShowPickupViewAsync);
             }
 
             self.RemoveMissingViewEntries();
