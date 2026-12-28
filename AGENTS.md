@@ -122,7 +122,6 @@ Unity/Assets/Scripts/
 │   │   ├── Editor/              # Luban编辑器工具
 │   │   └── Runtime/             # Luban运行时代码
 │   ├── ReplaceComponent/        # 组件替换工具
-│   ├── SocoTool/                # Soco工具集
 │   ├── UGF/                     # UnityGameFramework
 │   │   ├── GameFramework/       # GF核心框架
 │   │   ├── GameFramework.prefab # GF预制体

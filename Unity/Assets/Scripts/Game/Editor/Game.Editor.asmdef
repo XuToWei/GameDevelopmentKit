@@ -21,8 +21,6 @@
         "Coffee.UnmaskForUGUI",
         "ZString",
         "Leihuo.UXTools.Runtime",
-        "SocoTool.Editor",
-        "SocoTool",
         "Leihuo.UXTools.Editor.Common",
         "Unity.Pipeline.Attributes",
         "Unity.Pipeline",

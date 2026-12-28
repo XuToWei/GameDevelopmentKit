@@ -159,7 +159,7 @@ dotnet build Kit.sln
 
 **UI 与绑定** — [UXTool] · [CodeBind] · [StateController] · [ReactiveBinding] · [LoopScrollRect]
 
-**编辑器** — [SocoTools] · [FolderTag]
+**编辑器** — [FolderTag]
 
 ## 交流与许可
 
@@ -183,7 +183,6 @@ QQ 群：`949482664`
 [ReactiveBinding]: https://github.com/XuToWei/ReactiveBinding
 [LoopScrollRect]: https://github.com/qiankanglai/LoopScrollRect
 [UXTool]: https://uxtool.netease.com/
-[SocoTools]: https://github.com/crossous/SocoTools
 [FolderTag]: https://github.com/liyingsong99/FolderTag
 [ETUI]: Book/UI开发.md
 [ETEntity]: Book/Entity开发.md
