@@ -1,11 +1,9 @@
-using System;
 using System.IO;
 using GameFramework;
 using UnityEditor;
 using UnityEngine;
 using UnityGameFramework.Editor;
 using UnityGameFramework.Editor.ResourceTools;
-using UnityGameFramework.Extension.Editor;
 
 namespace Game.Editor
 {
@@ -96,7 +94,7 @@ namespace Game.Editor
         {
             if (platform != GetCurPlatform())
             {
-                switch (EditorUtility.DisplayDialogComplex("Warning!",
+                switch (EditorUtility.DisplayDialogComplex("Warning!", 
                             $"current platform is {GetCurPlatform()}, if change to {platform}, may be take a long time",
                             "change", "cancel", null))
                 {

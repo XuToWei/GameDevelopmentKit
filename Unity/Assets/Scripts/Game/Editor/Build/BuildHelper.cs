@@ -68,15 +68,11 @@ namespace Game.Editor
             {
                 Directory.CreateDirectory(fold);
             }
-            
+
             BuildResource(platform);
 
             AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
-            
-            string[] levels =
-            {
-                EntryUtility.LauncherScenePath,
-            };
+
             Debug.Log("start build pkg");
             string locationPathName = $"{fold}/{appName}";
 #if !UNITY_HOTFIX && UNITY_ET && UNITY_2021//兼容ET的Bson
@@ -95,11 +91,10 @@ namespace Game.Editor
             {
                 throw new GameFrameworkException("Can not find GameEntryLoader in launcher scene.");
             }
-
             gameEntryLoader.Refresh();
             EditorSceneManager.SaveOpenScenes();
 
-            BuildReport buildReport = BuildPipeline.BuildPlayer(levels, locationPathName, buildTarget, BuildOptions.None);
+            BuildReport buildReport = BuildPipeline.BuildPlayer(new[] { EntryUtility.LauncherScenePath }, locationPathName, buildTarget, BuildOptions.None);
             if (buildReport.summary.result != BuildResult.Succeeded)
             {
                 throw new GameFrameworkException($"build pkg fail : { buildReport.summary.result }");
